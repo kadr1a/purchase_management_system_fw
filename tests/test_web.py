@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from products_web.models import Product
 from suppliers_web.models import Supplier
+from users.models import User
 
 
 @pytest.fixture(autouse=True)
@@ -69,7 +70,11 @@ def test_main_page_uses_base_template_and_navigation():
     ],
 )
 def test_section_pages_render(route_name, heading):
-    response = Client().get(reverse(route_name))
+    client = Client()
+    if route_name in {"applications:list", "orders:list"}:
+        user = User.objects.create_user(username="viewer", password="StrongPass123!")
+        client.force_login(user)
+    response = client.get(reverse(route_name))
     assert response.status_code == 200
     assert heading in response.content.decode()
 
@@ -84,7 +89,11 @@ def test_section_pages_render(route_name, heading):
     ],
 )
 def test_missing_entities_return_404(url):
-    response = Client().get(url)
+    client = Client()
+    if url.startswith(("/applications/", "/orders/")):
+        user = User.objects.create_user(username="viewer404", password="StrongPass123!")
+        client.force_login(user)
+    response = client.get(url)
     assert response.status_code == 404
     assert "не найден" in response.content.decode().lower()
 
@@ -94,7 +103,7 @@ def test_custom_404_page():
     response = Client().get("/this-page-does-not-exist/")
     assert response.status_code == 404
     assert "Страница не найдена" in response.content.decode()
-    assert "Вернуться на главную" in response.content.decode()
+    assert "На главную" in response.content.decode()
 
 
 def test_product_price_filter_uses_query_parameter():

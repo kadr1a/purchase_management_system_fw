@@ -11,7 +11,13 @@ def procurement_context(request):
         "procurement_counts": {
             "products": Product.objects.count(),
             "suppliers": Supplier.objects.count(),
-            "applications": Application.objects.count(),
-            "orders": PurchaseOrder.objects.count(),
+            "applications": (
+                Application.objects.filter(owner=request.user).count()
+                if request.user.is_authenticated else Application.objects.count()
+            ),
+            "orders": (
+                PurchaseOrder.objects.filter(application__owner=request.user).count()
+                if request.user.is_authenticated else PurchaseOrder.objects.count()
+            ),
         },
     }

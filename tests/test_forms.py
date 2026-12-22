@@ -9,6 +9,7 @@ from products_web.models import Product
 from suppliers_web.models import Supplier
 from applications_web.models import Application, ApplicationItem
 from orders_web.models import PurchaseOrder
+from users.models import User
 
 
 pytestmark = pytest.mark.django_db
@@ -57,7 +58,10 @@ def test_supplier_form_create_and_rating_validation():
 
 def test_application_form_creates_application_and_items():
     product = Product.objects.create(id="FORM-P", name="Кабель", price=Decimal("50.00"))
-    response = Client().post(reverse("applications:create"), {
+    client = Client()
+    user = User.objects.create_user(username="appauthor", password="StrongPass123!")
+    client.force_login(user)
+    response = client.post(reverse("applications:create"), {
         "purpose": "Комплектующие для офиса",
         "status": Application.Status.DRAFT,
         "items-TOTAL_FORMS": "1",
@@ -78,9 +82,11 @@ def test_application_form_creates_application_and_items():
 def test_order_form_computes_total_and_cancel_is_post_only():
     product = Product.objects.create(id="ORD-P", name="Монитор", price=Decimal("900"))
     supplier = Supplier.objects.create(id="ORD-S", name="Поставщик", rating=5)
-    application = Application.objects.create(id="ORD-A", purpose="Мониторы для отдела")
+    user = User.objects.create_user(username="orderauthor", password="StrongPass123!")
+    application = Application.objects.create(id="ORD-A", purpose="Мониторы для отдела", owner=user)
     ApplicationItem.objects.create(application=application, product=product, quantity=2)
     client = Client()
+    client.force_login(user)
     response = client.post(reverse("orders:create"), {
         "application": application.pk, "supplier": supplier.pk,
     })
@@ -114,10 +120,13 @@ def test_product_image_upload_and_public_display(tmp_path, settings):
 
 
 def test_application_update_keeps_same_record_and_edits_purpose():
+    user = User.objects.create_user(username="edit-author", password="StrongPass123!")
     application = Application.objects.create(
-        id="APP-EDIT", purpose="Старая цель заявки",
+        id="APP-EDIT", purpose="Старая цель заявки", owner=user,
     )
-    response = Client().post(
+    client = Client()
+    client.force_login(user)
+    response = client.post(
         reverse("applications:update", args=[application.pk]),
         {
             "purpose": "Новая цель закупки",

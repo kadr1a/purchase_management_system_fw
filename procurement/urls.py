@@ -6,6 +6,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("users/", include("users.urls")),
     path("", include("homepage.urls")),
     path("products/", include("products_web.urls")),
     path("suppliers/", include("suppliers_web.urls")),
@@ -23,6 +24,8 @@ admin.site.site_title = "Администрирование закупок"
 admin.site.index_title = "Управление данными системы"
 
 handler404 = "homepage.views.page_not_found"
+handler403 = "homepage.views.permission_denied"
+handler500 = "homepage.views.server_error"
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

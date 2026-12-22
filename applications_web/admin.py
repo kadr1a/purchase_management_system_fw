@@ -14,10 +14,10 @@ class ApplicationItemInline(admin.TabularInline):
 
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):
-    list_display = ("id", "purpose", "status", "items_count")
+    list_display = ("id", "purpose", "status", "owner", "items_count")
     list_display_links = ("id", "purpose")
     list_editable = ("status",)
-    search_fields = ("id", "purpose", "items__product__name")
+    search_fields = ("id", "purpose", "items__product__name", "owner__username")
     list_filter = ("status",)
     ordering = ("id",)
     list_per_page = 25

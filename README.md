@@ -213,3 +213,48 @@ git add .
 git commit -m "PR10: настройка Django Admin и расширение ORM"
 git push
 ```
+
+
+## ПР13 — классовые представления Django (добавлено)
+
+- Главная страница переведена на `HomePageView(TemplateView)`.
+- Заявки: `ApplicationListView(ListView)` с пагинацией, фильтрацией и сортировкой; `ApplicationDetailView(DetailView)`; `ApplicationCreateView(CreateView)` и `ApplicationUpdateView(UpdateView)` с сохранением `ApplicationForm` и `ApplicationItemFormSet`.
+- Заказы: `OrderListView(ListView)` с пагинацией и фильтрацией; `OrderDetailView(DetailView)`; `OrderCreateView(CreateView)`.
+- Повторяемое формирование заголовка и контекста вынесено в `common_mixins.DataMixin`.
+- Ссылки пагинации в шаблонах сохраняют GET-параметры, кроме `page`.
+
+## ПР14 — пользователи и разграничение доступа (добавлено)
+
+- Добавлено приложение `users` и пользовательская модель `User(AbstractUser)` с полем `display_name`; `AUTH_USER_MODEL = "users.User"`.
+- Регистрация, вход, выход (POST), просмотр и редактирование собственного профиля.
+- Логин не входит в форму профиля и не редактируется.
+- Смена и восстановление пароля используют стандартные представления Django.
+- Письма восстановления пароля сохраняются файловым бэкендом в `sent_emails/`.
+- Автор заявки хранится в `Application.owner`; владельцем заявки при создании становится текущий пользователь на сервере.
+- Список, просмотр и редактирование заявок ограничены владельцем. Пользователь с разрешением `applications_web.manage_all_applications` может просматривать заявки всех пользователей.
+- Заказ наследует владельца через связанную заявку; просмотр и отмена заказа также проверяют владельца на сервере.
+- Команда `python manage.py setup_procurement_groups` создаёт группу «Менеджеры закупок» и назначает ей разрешения просмотра, создания, изменения и специальное `manage_all_applications`. Добавьте существующего тестового пользователя командой `python manage.py setup_procurement_groups --username ЛОГИН` либо через `/admin/`.
+- Добавлены пользовательские страницы 403, 404, 500 и CSRF 403.
+
+### Важное о данных предыдущей версии
+
+Миграция `applications_web.0004_application_owner` добавляет nullable-связь владельца, поэтому существующие заявки не удаляются и миграция не требует заранее созданного пользователя. Старые заявки останутся без владельца; назначьте их пользователю через административную панель или Django shell. Новые заявки автоматически получают владельца.
+
+### Запуск после обновления
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py setup_procurement_groups
+python manage.py check
+pytest -v
+python manage.py runserver
+```
+
+Откройте `http://127.0.0.1:8000/`. Регистрация: `/users/register/`, вход: `/users/login/`, профиль: `/users/profile/`, административная панель: `/admin/`. Восстановление пароля: `/users/password/reset/`; локальные письма появляются в `sent_emails/`.
+
+Для защиты приватных разделов теперь необходимо войти в систему. Каталог товаров, поставщики и статистика остаются доступными без входа.
+\nПодробная инструкция по объединению ZIP-архивов, запуску на macOS и демонстрации доступа находится в `ИНСТРУКЦИЯ_MAC.md`. Сводная проверка каждого пункта чек-листов — в `CHECKLIST_PR13_PR14.md`.\n

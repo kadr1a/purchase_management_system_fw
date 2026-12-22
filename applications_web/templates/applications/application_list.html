@@ -1,14 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Заявки — Закупки
-{% if page_obj and page_obj.paginator.num_pages > 1 %}
-<nav aria-label="Навигация по страницам" class="mt-4"><ul class="pagination">
-{% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Назад</a></li>{% endif %}
-<li class="page-item disabled"><span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
-{% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Вперёд</a></li>{% endif %}
-</ul></nav>{% endif %}
-
-{% endblock %}
+{% block title %}Заявки — Закупки{% endblock %}
 {% block content %}
+<p>{{ demo_message }}</p>
 <div class="page-heading"><div><p class="eyebrow">ВНУТРЕННИЕ ЗАПРОСЫ</p><h1>Заявки на закупку</h1><p class="text-muted">Состав заявок, назначение и текущий статус согласования.</p></div><a class="btn btn-primary" href="{% url 'applications:create' %}">Создать заявку</a></div>
 
 <form method="get" class="row g-2 align-items-end mb-3">

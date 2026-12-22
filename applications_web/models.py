@@ -34,12 +34,17 @@ class Application(models.Model):
     status = models.CharField(
         max_length=40, choices=Status.choices, default=Status.DRAFT, verbose_name="Статус",
     )
+    owner = models.ForeignKey(
+        "users.User", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="applications", verbose_name="Автор",
+    )
     objects = ApplicationManager()
 
     class Meta:
         ordering = ["id"]
         verbose_name = "Заявка"
         verbose_name_plural = "Заявки"
+        permissions = [("manage_all_applications", "Может управлять всеми заявками")]
 
     def __str__(self):
         return f"{self.id}: {self.purpose}"
